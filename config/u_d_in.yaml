@@ -1,0 +1,67 @@
+# Config file for u vs. d jet classification
+event_type: 'dis'
+classes: 'u__d' # The double underscore specifies the two classes to consider
+
+jet_pt_min_list: [10]     # Can loop over different min jet pt 
+particle_input: ['in']    # Loop over different sets of input particles: in-jet, out-of-jet, or both
+kappa: [0.3, 0.5, 0.7]
+
+# Train multiple models with different particle min pt (in GeV) (only implemented for PFNs and single jet observables)
+particle_pt_min_list: [0, 0.2, 0.4]
+
+# Input files of training data
+# 200 files, 1M DIS events each
+# Rough flavor proportions -- 1s : 2c : 5d : 25u
+input_files:
+ - 'F:\downloads\ml-eic-flavor-main\training_data\LOjets.txt'
+ #- 'F:\downloads\ml-eic-flavor-main\training_data\photoprod_jets.txt'
+
+# Load labeled data
+n_train: 10000000
+n_val: 2000000
+n_test: 2000000
+balance_samples: False
+
+# Select model: pfn, efn, efp_linear, efp_lasso, efp_dnn
+models: [pfn]
+
+# efp parameters
+dmax: 5                                             # maximal degree of the EFPs
+efp_measure: 'hadr'                                 # 
+efp_beta: 0.5                                       # Exponent of the pairwise distance
+
+efp_dnn:                    
+
+    learning_rate: [0.1, 0.01, 1.e-3, 1.e-4]    # (0.0001 cf 1810.05165)
+    loss: 'binary_crossentropy'                     # loss function - use categorical_crossentropy instead ?
+    metrics: ['accuracy']                           # measure accuracy during training
+    batch_size: 1000                    
+    epochs: 10                                      # number of training epochs
+
+pfn:
+
+    # Network architecture parameters
+    Phi_sizes: [100, 100, 256]
+    F_sizes: [100, 100, 100]
+    #Phi_sizes: [200, 200, 200, 200, 512]
+    #F_sizes: [200, 200, 200, 200, 200, 200]
+
+    # Network training parameters
+    epochs: 10
+    batch_size: 500
+
+    # Train PFNs for each of the following options
+    pid: True
+    nopid: True      
+    charge: True
+    
+efn:
+
+    # Network architecture parameters
+    Phi_sizes: [100, 100, 256]
+    F_sizes: [100, 100, 100]
+
+    # Network training parameters
+    learning_rate: 0.001
+    epochs: 10
+    batch_size: 500
